@@ -20,10 +20,8 @@ interface GamePlayerRow {
   } | null
 }
 
-export async function GET(
-  _req: Request,
-  { params }: { params: { id: string } },
-) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const gate = await requireUniverse()
   if (!gate.ctx) return gate.error
 

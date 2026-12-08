@@ -9,10 +9,8 @@ const NO_CACHE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-
 
 // Remove a member. Owner-only. The universes.owner_id root owner is
 // unremovable, and you cannot remove yourself if you are the last owner.
-export async function DELETE(
-  _req: Request,
-  { params }: { params: { userId: string } },
-) {
+export async function DELETE(_req: Request, props: { params: Promise<{ userId: string }> }) {
+  const params = await props.params
   const gate = await requireUniverse()
   if (!gate.ctx) return gate.error
   const { universeId, userId, role } = gate.ctx

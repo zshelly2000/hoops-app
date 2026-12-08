@@ -40,10 +40,13 @@ export function LeaderboardTable({ players }: Props) {
     return sortAsc ? va - vb : vb - va
   })
 
-  function ColHeader({ label, col }: { label: string; col: SortKey }) {
+  // A render helper, not a component: a component defined inside render
+  // remounts on every render.
+  function colHeader(label: string, col: SortKey) {
     const active = sortKey === col
     return (
       <th
+        key={col}
         className={`cursor-pointer select-none whitespace-nowrap px-3 py-2 text-right text-xs font-bold uppercase tracking-wider ${
           active ? 'text-[#fb923c]' : 'text-slate-400 hover:text-slate-300'
         }`}
@@ -62,12 +65,12 @@ export function LeaderboardTable({ players }: Props) {
           <tr>
             <th className="px-3 py-2 text-left text-xs font-bold uppercase tracking-wider text-slate-400">#</th>
             <th className="px-3 py-2 text-left text-xs font-bold uppercase tracking-wider text-slate-400">Player</th>
-            <ColHeader label="GP" col="games_played" />
-            <ColHeader label="W" col="wins" />
-            <ColHeader label="L" col="losses" />
-            <ColHeader label="Win%" col="win_pct" />
-            <ColHeader label="Avg +/-" col="avg_plus_minus" />
-            <ColHeader label="Tot +/-" col="total_plus_minus" />
+            {colHeader('GP', 'games_played')}
+            {colHeader('W', 'wins')}
+            {colHeader('L', 'losses')}
+            {colHeader('Win%', 'win_pct')}
+            {colHeader('Avg +/-', 'avg_plus_minus')}
+            {colHeader('Tot +/-', 'total_plus_minus')}
           </tr>
         </thead>
         <tbody className="divide-y divide-white/[.06]">

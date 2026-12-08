@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, use } from 'react'
 import { formatAvgPlusMinus, formatPlusMinus, formatWinPct } from '@/lib/stats'
 import type { Player, PlayerStats } from '@/lib/types'
 
@@ -16,7 +16,8 @@ interface GameRow {
   plus_minus: number
 }
 
-export default function PlayerProfilePage({ params }: { params: { id: string } }) {
+export default function PlayerProfilePage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params)
   const [player, setPlayer] = useState<Player | null>(null)
   const [stats, setStats] = useState<PlayerStats | null>(null)
   const [games, setGames] = useState<GameRow[]>([])

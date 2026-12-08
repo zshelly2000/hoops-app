@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { displayName } from '@/lib/stats'
 import { Toast } from '@/components/shared/Toast'
@@ -26,7 +26,8 @@ interface GameRow {
 
 type ToastState = { message: string; type: 'success' | 'error'; key: number }
 
-export default function SessionDetailPage({ params }: { params: { id: string } }) {
+export default function SessionDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params)
   const router = useRouter()
   const [session, setSession] = useState<Session | null>(null)
   const [games, setGames] = useState<GameRow[]>([])

@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 // yet (everyone has at most one membership) — it exists so the multi-universe
 // case is handled, not a dead end.
 export default async function PickUniversePage() {
-  const supabase = getSupabaseServer()
+  const supabase = await getSupabaseServer()
   const {
     data: { user },
   } = await supabase.auth.getUser()

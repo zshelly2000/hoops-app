@@ -8,10 +8,8 @@ import { requireUniverse } from '@/lib/universe'
 
 const NO_CACHE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate' }
 
-export async function DELETE(
-  _req: Request,
-  { params }: { params: { id: string } },
-) {
+export async function DELETE(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const gate = await requireUniverse()
   if (!gate.ctx) return gate.error
   const universeId = gate.ctx.universeId

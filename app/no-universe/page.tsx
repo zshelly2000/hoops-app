@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic'
 // log in, land here for a moment — claim converts the invite — and bounce
 // straight into the universe.
 export default async function NoUniversePage() {
-  const supabase = getSupabaseServer()
+  const supabase = await getSupabaseServer()
   const {
     data: { user },
   } = await supabase.auth.getUser()
