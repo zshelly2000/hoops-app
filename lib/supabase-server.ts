@@ -6,14 +6,14 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 // Carries the signed-in user's session (RLS applies), so it can answer
 // "who is this?" and read their universe_members rows. Construct per
 // request — cookies() is request-scoped.
-export function getSupabaseServer(): SupabaseClient {
+export async function getSupabaseServer(): Promise<SupabaseClient> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !key) {
     throw new Error('Supabase env vars are not set. Copy .env.example to .env.local and fill in values.')
   }
 
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
 
   return createServerClient(url, key, {
     cookies: {

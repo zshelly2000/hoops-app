@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
 // invite code (UNIVERSE_CREATION_CODE, server-side only) — designed to be
 // removed later by deleting the single check below.
 export async function POST(request: NextRequest) {
-  const supabase = getSupabaseServer()
+  const supabase = await getSupabaseServer()
   const {
     data: { user },
   } = await supabase.auth.getUser()

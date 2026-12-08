@@ -33,7 +33,7 @@ export default function DashboardPage() {
         setTotalSessions(sessions.length)
 
         // Count total games across all sessions
-        let gamesTotal = 0
+        const gamesTotal = 0
         allStats.forEach((s) => {
           // games_played counts unique game appearances; total unique games = max games_played (rough)
           // Better: use the max game_number from sessions via API

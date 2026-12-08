@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/'
 
   if (code) {
-    const supabase = getSupabaseServer()
+    const supabase = await getSupabaseServer()
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
       // Every-login invite-claim check (Google emails arrive verified).

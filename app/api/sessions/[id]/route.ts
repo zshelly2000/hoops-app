@@ -9,10 +9,8 @@ import type { Session } from '@/lib/types'
 
 const NO_CACHE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate' }
 
-export async function GET(
-  _req: Request,
-  { params }: { params: { id: string } },
-) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const gate = await requireUniverse()
   if (!gate.ctx) return gate.error
 
@@ -35,10 +33,8 @@ export async function GET(
 // DELETE /api/games/[id] is the existing (and only) path that deletes a
 // non-empty session. The zero-game guard is enforced server-side so a stale
 // client can't delete a session that picked up games elsewhere.
-export async function DELETE(
-  _req: Request,
-  { params }: { params: { id: string } },
-) {
+export async function DELETE(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const gate = await requireUniverse()
   if (!gate.ctx) return gate.error
   const universeId = gate.ctx.universeId
@@ -77,10 +73,8 @@ export async function DELETE(
   return NextResponse.json({ ok: true }, { status: 200, headers: NO_CACHE })
 }
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { id: string } },
-) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const gate = await requireUniverse()
   if (!gate.ctx) return gate.error
 

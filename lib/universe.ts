@@ -36,7 +36,7 @@ function universeOf(row: MemberRow): { slug: string; name: string } | null {
 // unauthenticated, memberless, or multiple memberships with no valid
 // selection cookie; requireUniverse() below distinguishes those for APIs.
 export const getUniverseContext = cache(async (): Promise<UniverseContext | null> => {
-  const supabase = getSupabaseServer()
+  const supabase = await getSupabaseServer()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -54,7 +54,7 @@ export const getUniverseContext = cache(async (): Promise<UniverseContext | null
 
   let row = rows[0]
   if (rows.length > 1) {
-    const chosen = cookies().get(UNIVERSE_COOKIE)?.value
+    const chosen = (await cookies()).get(UNIVERSE_COOKIE)?.value
     const match = rows.find((r) => r.universe_id === chosen)
     if (!match) return null // picker required — middleware routes there
     row = match
@@ -83,7 +83,7 @@ export interface UniverseMembership {
 
 // All universes the signed-in user belongs to (picker + members screens).
 export async function listMemberships(): Promise<UniverseMembership[]> {
-  const supabase = getSupabaseServer()
+  const supabase = await getSupabaseServer()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -113,7 +113,7 @@ export async function requireUniverse(): Promise<UniverseGate> {
   const ctx = await getUniverseContext()
   if (ctx) return { ctx, error: null }
 
-  const supabase = getSupabaseServer()
+  const supabase = await getSupabaseServer()
   const {
     data: { user },
   } = await supabase.auth.getUser()

@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
-import { displayToken, levenshtein, normalize } from '@/lib/identity'
+import { useEffect, useMemo, useState, use } from 'react'
+import { levenshtein, normalize } from '@/lib/identity'
 import type { Player, PlayerStats } from '@/lib/types'
 
 // ── Preview API response shape (mirrors /api/players/merge-preview) ──────────
@@ -49,7 +49,8 @@ function fmtDate(date: string | null): string {
   })
 }
 
-export default function MergePlayerPage({ params }: { params: { id: string } }) {
+export default function MergePlayerPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params)
   const router = useRouter()
   const entryId = params.id
 
@@ -718,7 +719,8 @@ function Timeline({ preview, survivorId }: { preview: MergePreview; survivorId: 
   const datesA = new Set(preview.timeline.filter((t) => t.record === 'a').map((t) => t.date))
   const datesB = new Set(preview.timeline.filter((t) => t.record === 'b').map((t) => t.date))
   const overlapDates = new Set(Array.from(datesA).filter((d) => datesB.has(d)))
-  let bandShown = false
+  // Label only the first overlapping date with the "both records" band.
+  const firstOverlapIdx = preview.timeline.findIndex((t) => overlapDates.has(t.date))
 
   return (
     <div>
@@ -743,8 +745,7 @@ function Timeline({ preview, survivorId }: { preview: MergePreview; survivorId: 
           const isSurvivor = idForRecord(t.record) === survivorId
           const color = isSurvivor ? ACCENT : INDIGO
           const overlap = overlapDates.has(t.date)
-          const showBand = overlap && !bandShown
-          if (showBand) bandShown = true
+          const showBand = overlap && i === firstOverlapIdx
           return (
             <div key={`${t.record}-${t.date}-${i}`}>
               {showBand && (

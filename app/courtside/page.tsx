@@ -222,7 +222,7 @@ function CourtsideInner() {
         const playersData = await playersRes.json() as Player[]
         setAllPlayers(playersData)
 
-        let lp: Record<string, string> = {}
+        const lp: Record<string, string> = {}
         if (statsRes.ok) {
           const stats = await statsRes.json() as { player_id: string; last_played: string | null }[]
           stats.forEach((s) => { if (s.last_played) lp[s.player_id] = s.last_played })

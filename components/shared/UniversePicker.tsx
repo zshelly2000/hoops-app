@@ -5,12 +5,13 @@ import type { UniverseMembership } from '@/lib/universe'
 
 // Sets the universe-selection cookie client-side (it's a routing preference,
 // not a credential — the server validates it against real memberships on
-// every request) and hard-navigates so middleware re-routes.
+// every request) and hard-navigates so the proxy re-routes.
+function choose(universeId: string) {
+  document.cookie = `${UNIVERSE_COOKIE}=${universeId}; path=/; max-age=31536000; samesite=lax`
+  window.location.replace('/')
+}
+
 export function UniversePicker({ options }: { options: UniverseMembership[] }) {
-  function choose(universeId: string) {
-    document.cookie = `${UNIVERSE_COOKIE}=${universeId}; path=/; max-age=31536000; samesite=lax`
-    window.location.replace('/')
-  }
 
   return (
     <ul className="flex flex-col gap-2">

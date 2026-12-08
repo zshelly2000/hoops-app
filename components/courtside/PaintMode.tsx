@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { Player, Session, TeamSlot } from '@/lib/types'
 import { LocationPill } from '@/components/courtside/LocationPill'
 import { GameLogStrip } from '@/components/courtside/GameLogStrip'
