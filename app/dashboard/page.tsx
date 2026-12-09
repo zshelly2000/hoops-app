@@ -2,15 +2,20 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { LeaderboardTable } from '@/components/dashboard/LeaderboardTable'
+import { UnlockTrack } from '@/components/dashboard/UnlockTrack'
 import { rankPlayers } from '@/lib/stats'
+import { LEADERBOARD_MIN_GAMES, leaderboardMinGames, nextUnlocks, type UnlocksResponse, type UnlockStep } from '@/lib/unlocks'
 import { usePullToRefresh } from '@/lib/usePullToRefresh'
 import type { PlayerStats } from '@/lib/types'
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<PlayerStats[]>([])
-  const [totalSessions, setTotalSessions] = useState(0)
+  // null until the sessions list loads, so the young-universe default can't flash.
+  const [totalSessions, setTotalSessions] = useState<number | null>(null)
   const [totalGames, setTotalGames] = useState(0)
-  const [minGames, setMinGames] = useState(10)
+  // null = the default: 5 while the universe is young, 10 after.
+  const [pickedMinGames, setMinGames] = useState<number | null>(null)
+  const [unlocks, setUnlocks] = useState<UnlockStep[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -19,9 +24,11 @@ export default function DashboardPage() {
   const load = useCallback(async () => {
     setError('')
     try {
-      const [statsRes, sessionsRes] = await Promise.all([
+      const [statsRes, sessionsRes, unlocksRes] = await Promise.all([
         fetch('/api/stats', { cache: 'no-store' }),
         fetch('/api/sessions', { cache: 'no-store' }),
+        // The Unlock track is extra: if it fails, the card just doesn't show.
+        fetch('/api/unlocks', { cache: 'no-store' }).catch(() => null),
       ])
 
       if (!statsRes.ok) throw new Error('Failed to load stats')
@@ -42,6 +49,11 @@ export default function DashboardPage() {
         // We'll fetch a count from a separate endpoint or just use sessions count
         setTotalGames(gamesTotal)
       }
+
+      if (unlocksRes?.ok) {
+        const track = await unlocksRes.json() as UnlocksResponse
+        setUnlocks(nextUnlocks(track.steps))
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error loading data')
     } finally {
@@ -56,6 +68,8 @@ export default function DashboardPage() {
 
   const { isRefreshing } = usePullToRefresh(load)
 
+  const minGames =
+    pickedMinGames ?? (totalSessions === null ? LEADERBOARD_MIN_GAMES : leaderboardMinGames(totalSessions))
   const filtered = rankPlayers(stats, minGames)
 
   return (
@@ -71,9 +85,11 @@ export default function DashboardPage() {
         <div className="mb-6">
           <h1 className="text-2xl font-black text-white">Stats Dashboard</h1>
           <p className="text-sm text-slate-400">
-            {totalSessions} sessions · all-time leaderboard
+            {totalSessions ?? 0} sessions · all-time leaderboard
           </p>
         </div>
+
+        {!loading && !error && <UnlockTrack steps={unlocks} />}
 
         {/* Min games filter */}
         <div className="mb-4 flex items-center gap-3">
@@ -109,7 +125,8 @@ export default function DashboardPage() {
           <>
             {filtered.length === 0 ? (
               <div className="rounded-xl border border-white/[.06] bg-surface p-8 text-center text-slate-400">
-                No players with {minGames}+ games yet. Lower the minimum or log more games!
+                No players with {minGames}+ games yet.{' '}
+                {minGames > 5 ? 'Lower the minimum or log more games!' : 'Keep running!'}
               </div>
             ) : (
               <LeaderboardTable players={filtered} />
